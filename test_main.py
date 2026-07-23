@@ -1,6 +1,6 @@
 import pytest
 
-from main import is_password_valid, is_email_valid
+from main import is_password_valid, is_email_valid, hash_password, verify_password
 
 
 @pytest.mark.parametrize(
@@ -41,3 +41,18 @@ def test_password_rules(password, expected, deskripsi_sqa):
 def test_email_rules(email, expected, deskripsi_sqa):
     result = is_email_valid(email)
     assert result == expected, f"Gagal pada skenario: {deskripsi_sqa}"
+
+def test_password_hashing():
+    plain_password = "SuperSecretPassword123!"
+    
+    # 1. Hasil hash tidak sama dengan password asli
+    hashed = hash_password(plain_password)
+    assert hashed != plain_password, "Hash password tidak boleh sama dengan plain text"
+    
+    # 2. Verifikasi mengembalikan True untuk password yang benar
+    is_valid = verify_password(plain_password, hashed)
+    assert is_valid is True, "Password yang benar harus berhasil diverifikasi"
+    
+    # 3. Verifikasi mengembalikan False untuk password yang salah
+    is_invalid = verify_password("WrongPassword123!", hashed)
+    assert is_invalid is False, "Password yang salah harus gagal diverifikasi"
