@@ -1,3 +1,5 @@
+import re
+
 def is_password_valid(password: str) -> bool:
     """
     Memvalidasi kata sandi berdasarkan 3 aturan dasar SQA:
@@ -12,3 +14,10 @@ def is_password_valid(password: str) -> bool:
     if not any(char.isdigit() for char in password):
         return False
     return True
+
+def is_email_valid(email: str) -> bool:
+    """
+    Memvalidasi format alamat email menggunakan Regular Expression.
+    """
+    pattern = r"^[\w\.-]+@[\w\.-]+\.\w+$"
+    return bool(re.match(pattern, email))
