@@ -1,5 +1,7 @@
 import re
 import bcrypt
+import os
+import pymysql
 
 def is_password_valid(password: str) -> bool:
     """
@@ -36,3 +38,34 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     Memverifikasi password dengan hash bcrypt.
     """
     return bcrypt.checkpw(plain_password.encode('utf-8'), hashed_password.encode('utf-8'))
+
+def simpan_user_ke_db(email: str, hashed_password: str) -> bool:
+    """
+    Menyimpan akun user ke MySQL menggunakan kredensial dari environment variable.
+    """
+    host = os.getenv("DB_HOST", "127.0.0.1")
+    port = int(os.getenv("DB_PORT", 3306))
+    user = os.getenv("DB_USER", "root")
+    password = os.getenv("DB_PASSWORD", "root")
+    db_name = os.getenv("DB_NAME", "test_db")
+
+    try:
+        connection = pymysql.connect(
+            host=host,
+            port=port,
+            user=user,
+            password=password,
+            database=db_name,
+            cursorclass=pymysql.cursors.DictCursor
+        )
+        with connection.cursor() as cursor:
+            sql = "INSERT INTO users (email, password) VALUES (%s, %s)"
+            cursor.execute(sql, (email, hashed_password))
+        connection.commit()
+        return True
+    except Exception as e:
+        print(f"Database error: {e}")
+        return False
+    finally:
+        if 'connection' in locals() and connection.open:
+            connection.close()
