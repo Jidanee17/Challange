@@ -1,6 +1,6 @@
 import pytest
 
-from main import is_password_valid
+from main import is_password_valid, is_email_valid
 
 
 @pytest.mark.parametrize(
@@ -23,4 +23,21 @@ from main import is_password_valid
 def test_password_rules(password, expected, deskripsi_sqa):
     result = is_password_valid(password)
 
+    assert result == expected, f"Gagal pada skenario: {deskripsi_sqa}"
+
+@pytest.mark.parametrize(
+    "email, expected, deskripsi_sqa",
+    [
+        # --- POSITIVE TESTING ---
+        ("mahasiswa@kampus.ac.id", True, "Lulus: Email valid dengan TLD ac.id"),
+        ("user.name@domain.com", True, "Lulus: Email valid dengan titik dan TLD com"),
+        # --- NEGATIVE TESTING ---
+        ("usertanpadomain", False, "Gagal: Tidak ada domain dan @"),
+        ("user@.com", False, "Gagal: Tidak ada nama domain sebelum titik"),
+        ("@domain.com", False, "Gagal: Tidak ada username sebelum @"),
+        ("user@domain", False, "Gagal: Tidak ada TLD"),
+    ],
+)
+def test_email_rules(email, expected, deskripsi_sqa):
+    result = is_email_valid(email)
     assert result == expected, f"Gagal pada skenario: {deskripsi_sqa}"
